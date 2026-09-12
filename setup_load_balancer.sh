@@ -24,9 +24,9 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-print_success() { echo -e "${GREEN}✓ $1${NC}"; }
-print_error() { echo -e "${RED}✗ $1${NC}"; }
-print_info() { echo -e "${YELLOW}→ $1${NC}"; }
+print_success() { echo -e "${GREEN}Ã¢Å“â€œ $1${NC}"; }
+print_error() { echo -e "${RED}Ã¢Å“â€” $1${NC}"; }
+print_info() { echo -e "${YELLOW}Ã¢â€ â€™ $1${NC}"; }
 print_header() { echo -e "${BLUE}==> $1${NC}"; }
 
 # Paths
@@ -247,6 +247,13 @@ server {
         proxy_pass http://${UPSTREAM_NAME};
         proxy_http_version 1.1;
 
+        # Same-origin asset rewrite to prevent cross-origin CORS issues
+        sub_filter 'https://app.everystore.pk/build/' '/build/';
+        sub_filter 'https://backend.everystore.pk/build/' '/build/';
+        sub_filter_types text/xml text/css application/javascript application/json;
+        sub_filter_once off;
+        proxy_set_header Accept-Encoding "";
+
         # Real Client IP Unmasking & Forwarding (Fraud Safety)
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -293,9 +300,9 @@ echo ""
 print_success "==============================================================="
 print_success "  Application Load Balancer is LIVE for ${DOMAIN}"
 print_success "==============================================================="
-echo "  → Algorithm:       Weighted Round-Robin"
-echo "  → Upstream Pool:   ${UPSTREAM_NAME}"
-echo "  → Cloudflare IP:   Restored genuine client IP passed to workers"
-echo "  → Failover:        Automated retry on 500/502/503/504 / timeout"
-echo "  → URL:             https://${DOMAIN}"
+echo "  Ã¢â€ â€™ Algorithm:       Weighted Round-Robin"
+echo "  Ã¢â€ â€™ Upstream Pool:   ${UPSTREAM_NAME}"
+echo "  Ã¢â€ â€™ Cloudflare IP:   Restored genuine client IP passed to workers"
+echo "  Ã¢â€ â€™ Failover:        Automated retry on 500/502/503/504 / timeout"
+echo "  Ã¢â€ â€™ URL:             https://${DOMAIN}"
 echo ""
