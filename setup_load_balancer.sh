@@ -24,9 +24,9 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-print_success() { echo -e "${GREEN}Ã¢Å“â€œ $1${NC}"; }
-print_error() { echo -e "${RED}Ã¢Å“â€” $1${NC}"; }
-print_info() { echo -e "${YELLOW}Ã¢â€ â€™ $1${NC}"; }
+print_success() { echo -e "${GREEN}ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ $1${NC}"; }
+print_error() { echo -e "${RED}ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â $1${NC}"; }
+print_info() { echo -e "${YELLOW}ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ $1${NC}"; }
 print_header() { echo -e "${BLUE}==> $1${NC}"; }
 
 # Paths
@@ -242,6 +242,25 @@ server {
         allow all;
     }
 
+    # Static build assets with cross-worker fallback and browser caching
+    location /build/ {
+        proxy_pass http://${UPSTREAM_NAME};
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Connection "";
+
+        # If a newly deployed build chunk isn't on one worker, seamlessly fetch from the other
+        proxy_next_upstream error timeout http_404;
+        proxy_next_upstream_tries 2;
+
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800, immutable";
+        add_header Access-Control-Allow-Origin "*";
+    }
+
     # Reverse Proxy to Upstream Workers
     location / {
         proxy_pass http://${UPSTREAM_NAME};
@@ -300,9 +319,9 @@ echo ""
 print_success "==============================================================="
 print_success "  Application Load Balancer is LIVE for ${DOMAIN}"
 print_success "==============================================================="
-echo "  Ã¢â€ â€™ Algorithm:       Weighted Round-Robin"
-echo "  Ã¢â€ â€™ Upstream Pool:   ${UPSTREAM_NAME}"
-echo "  Ã¢â€ â€™ Cloudflare IP:   Restored genuine client IP passed to workers"
-echo "  Ã¢â€ â€™ Failover:        Automated retry on 500/502/503/504 / timeout"
-echo "  Ã¢â€ â€™ URL:             https://${DOMAIN}"
+echo "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Algorithm:       Weighted Round-Robin"
+echo "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Upstream Pool:   ${UPSTREAM_NAME}"
+echo "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Cloudflare IP:   Restored genuine client IP passed to workers"
+echo "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Failover:        Automated retry on 500/502/503/504 / timeout"
+echo "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ URL:             https://${DOMAIN}"
 echo ""
