@@ -31,19 +31,19 @@ NGINX_SITES_ENABLED="/etc/nginx/sites-enabled"
 CERTS_DIR="/etc/nginx/certs"
 
 print_success() {
-    echo -e "${GREEN}✓ $1${NC}"
+    echo -e "${GREEN}âœ“ $1${NC}"
 }
 
 print_error() {
-    echo -e "${RED}✗ $1${NC}"
+    echo -e "${RED}âœ— $1${NC}"
 }
 
 print_info() {
-    echo -e "${YELLOW}→ $1${NC}"
+    echo -e "${YELLOW}â†’ $1${NC}"
 }
 
 print_warning() {
-    echo -e "${YELLOW}⚠ $1${NC}"
+    echo -e "${YELLOW}âš  $1${NC}"
 }
 
 # Function to test Nginx configuration
@@ -217,9 +217,9 @@ main() {
     
     echo ""
     print_success "Nginx has been reset to clean default state!"
-    echo "  ✓ All custom domain virtual hosts removed"
-    echo "  ✓ Default port 80 catch-all server restored"
-    echo "  ✓ Web storage directories in /var/www/ preserved"
+    echo "  âœ“ All custom domain virtual hosts removed"
+    echo "  âœ“ Default port 80 catch-all server restored"
+    echo "  âœ“ Web storage directories in /var/www/ preserved"
     echo ""
 }
 
