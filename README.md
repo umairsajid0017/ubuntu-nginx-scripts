@@ -1,4 +1,4 @@
-# 🚀 Ubuntu Nginx Domain Management Scripts
+# ðŸš€ Ubuntu Nginx Domain Management Scripts
 
 A production-ready suite of bash scripts to manage Nginx virtual hosts (server blocks), SSL certificates via Let's Encrypt (Certbot), and database services on Ubuntu (24.04 LTS Noble, 22.04 LTS Jammy, 20.04 LTS Focal).
 
@@ -10,7 +10,7 @@ A production-ready suite of bash scripts to manage Nginx virtual hosts (server b
 
 ---
 
-## 📋 Table of Contents
+## ðŸ“‹ Table of Contents
 
 - [Features](#-features)
 - [Prerequisites](#-prerequisites)
@@ -31,19 +31,19 @@ A production-ready suite of bash scripts to manage Nginx virtual hosts (server b
 
 ---
 
-## ✨ Features
+## âœ¨ Features
 
-- ✅ **Native Ubuntu Nginx Structure**: Uses standard `sites-available` and `sites-enabled` symlinks.
-- ✅ **Subdomain & Apex Support**: Handles subdomains (e.g. `dev.everystore.pk`) cleanly without forcing `www.` aliases; apex domains automatically get `www.` support.
-- ✅ **Automated SSL Management**: Seamless Let's Encrypt certificates using Certbot's non-disruptive `webroot` method.
-- ✅ **Modern TLS & HTTP/2**: Includes modern ciphers, TLS 1.2/1.3, `http2 on;` (Nginx 1.24+ standard), and security headers.
-- ✅ **Zero-Downtime Safe Reloads**: Validates syntax (`nginx -t`) before issuing `systemctl reload nginx`.
-- ✅ **Organized Certificate Store**: Structured at `/etc/nginx/certs/<domain>/server.crt` and `server.key`.
-- ✅ **Safe Removal & Cleanup**: Confirmation prompts protect your site files and certificate lineages.
+- âœ… **Native Ubuntu Nginx Structure**: Uses standard `sites-available` and `sites-enabled` symlinks.
+- âœ… **Subdomain & Apex Support**: Handles subdomains (e.g. `dev.everystore.pk`) cleanly without forcing `www.` aliases; apex domains automatically get `www.` support.
+- âœ… **Automated SSL Management**: Seamless Let's Encrypt certificates using Certbot's non-disruptive `webroot` method.
+- âœ… **Modern TLS & HTTP/2**: Includes modern ciphers, TLS 1.2/1.3, `http2 on;` (Nginx 1.24+ standard), and security headers.
+- âœ… **Zero-Downtime Safe Reloads**: Validates syntax (`nginx -t`) before issuing `systemctl reload nginx`.
+- âœ… **Organized Certificate Store**: Structured at `/etc/nginx/certs/<domain>/server.crt` and `server.key`.
+- âœ… **Safe Removal & Cleanup**: Confirmation prompts protect your site files and certificate lineages.
 
 ---
 
-## 📦 Prerequisites
+## ðŸ“¦ Prerequisites
 
 1. Ubuntu 20.04 / 22.04 / 24.04 LTS with `sudo` or `root` privileges.
 2. Inbound ports **80 (HTTP)** and **443 (HTTPS)** open in AWS Security Groups and UFW.
@@ -52,33 +52,33 @@ A production-ready suite of bash scripts to manage Nginx virtual hosts (server b
 
 ---
 
-## 📁 Directory Structure
+## ðŸ“ Directory Structure
 
 ```
 /etc/nginx/
-├── sites-available/
-│   ├── default                         # Default catch-all port 80 host
-│   └── dev.everystore.pk.conf          # Domain server blocks
-├── sites-enabled/
-│   ├── default -> /etc/nginx/sites-available/default
-│   └── dev.everystore.pk.conf -> /etc/nginx/sites-available/dev.everystore.pk.conf
-├── certs/
-│   └── dev.everystore.pk/
-│       ├── server.crt                  # Full certificate chain
-│       └── server.key                  # Private key
-└── snippets/
-    └── pgadmin4.conf                   # (Optional) Reverse proxy snippet
+â”œâ”€â”€ sites-available/
+â”‚   â”œâ”€â”€ default                         # Default catch-all port 80 host
+â”‚   â””â”€â”€ dev.everystore.pk.conf          # Domain server blocks
+â”œâ”€â”€ sites-enabled/
+â”‚   â”œâ”€â”€ default -> /etc/nginx/sites-available/default
+â”‚   â””â”€â”€ dev.everystore.pk.conf -> /etc/nginx/sites-available/dev.everystore.pk.conf
+â”œâ”€â”€ certs/
+â”‚   â””â”€â”€ dev.everystore.pk/
+â”‚       â”œâ”€â”€ server.crt                  # Full certificate chain
+â”‚       â””â”€â”€ server.key                  # Private key
+â””â”€â”€ snippets/
+    â””â”€â”€ pgadmin4.conf                   # (Optional) Reverse proxy snippet
 
 /var/www/
-├── html/                               # Default catch-all root
-└── dev.everystore.pk/                  # Domain web root
-    ├── index.html
-    └── .well-known/acme-challenge/     # ACME HTTP-01 challenge folder
+â”œâ”€â”€ html/                               # Default catch-all root
+â””â”€â”€ dev.everystore.pk/                  # Domain web root
+    â”œâ”€â”€ index.html
+    â””â”€â”€ .well-known/acme-challenge/     # ACME HTTP-01 challenge folder
 ```
 
 ---
 
-## 🛠️ Installation
+## ðŸ› ï¸ Installation
 
 Clone or copy this folder to your Ubuntu server:
 
@@ -91,7 +91,7 @@ chmod +x *.sh
 
 ---
 
-## 📜 Scripts Overview
+## ðŸ“œ Scripts Overview
 
 ### 1. `add_domain.sh` - Add Domain Virtual Host
 
@@ -191,7 +191,26 @@ sudo ./uninstall_postgress.sh
 
 ---
 
-## 🚀 Usage Examples
+### 9. `setup_load_balancer.sh` - Application Load Balancer with Real-IP
+
+Configures Nginx as an Application Load Balancer across multiple backend worker servers with:
+- **Weighted distribution** (e.g. 50/50 round-robin).
+- **Cloudflare Real-IP unmasking** (passes genuine visitor IP in `X-Real-IP`, `X-Forwarded-For`, `CF-Connecting-IP` for fraud safety).
+- **Automated seamless failover** on 500/502/503/504 errors or connection timeouts (`max_fails=3 fail_timeout=10s`).
+- **Connection pooling** (`keepalive 32`) for high performance.
+- **SSL Termination** with modern TLS ciphers, HTTP/2, and ACME HTTP-01 renewal support.
+
+```bash
+# Example: Balance dev.everystore.pk across Server A and Server B (50/50 ratio)
+sudo ./setup_load_balancer.sh dev.everystore.pk 13.251.189.247:80:1 18.138.186.255:80:1
+
+# Interactive mode
+sudo ./setup_load_balancer.sh
+```
+
+---
+
+## ðŸš€ Usage Examples
 
 ### Example: Setting up `dev.everystore.pk`
 
@@ -210,7 +229,7 @@ sudo ./uninstall_postgress.sh
 
 ---
 
-## 🔧 Troubleshooting
+## ðŸ”§ Troubleshooting
 
 ### Check Nginx Configuration Syntax
 ```bash
